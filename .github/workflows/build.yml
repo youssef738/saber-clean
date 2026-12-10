@@ -43,12 +43,13 @@ jobs:
       - name: Build APK
         working-directory: saber-source
         run: |
-          for attempt in 1 2 3; do
-            echo "=== Build attempt $attempt/3 ==="
+          for attempt in 1 2 3 4; do
+            echo "=== Build attempt $attempt/4 ==="
             if flutter build apk --release --target-platform android-arm64; then
               exit 0
             fi
-            sleep 20
+            echo "=== Attempt $attempt failed, waiting 3 minutes ==="
+            sleep 180
           done
           exit 1
 
