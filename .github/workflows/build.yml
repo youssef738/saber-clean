@@ -1,0 +1,60 @@
+name: Build Saber Clean
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout Saber
+        uses: actions/checkout@v4
+        with:
+          repository: saber-notes/saber
+          ref: c85af406e6d954402cc7c6d718a8f240f54408b2
+          path: saber-source
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.0'
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL || true
+          df -h
+
+      - name: Pin dynamic_yaru to a fixed commit
+        run: |
+          sed -i 's|ref: ref!/migrate-to-standalone-material_ui|ref: c0a3a8ff4c07f28454efa4bfde32ea503f95b890|' saber-source/pubspec.yaml
+          grep -n -A3 "dynamic_yaru" saber-source/pubspec.yaml
+
+      - name: Flutter pub get
+        working-directory: saber-source
+        run: flutter pub get
+
+      - name: Build APK
+        working-directory: saber-source
+        run: |
+          for attempt in 1 2 3; do
+            echo "=== Build attempt $attempt/3 ==="
+            if flutter build apk --release --target-platform android-arm64; then
+              exit 0
+            fi
+            sleep 20
+          done
+          exit 1
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: saber-clean-apk
+          path: saber-source/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 7
