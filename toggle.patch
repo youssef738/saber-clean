@@ -1,0 +1,33 @@
+--- a/lib/data/prefs.dart
++++ b/lib/data/prefs.dart
+@@ -195,6 +195,13 @@ class Stows {
+     false,
+     volatile: !_isOnMainIsolate,
+   );
++
++  // Handwriting beautification settings.
++  final beautifyHandwriting = PlainStow<bool>(
++    'beautifyHandwriting',
++    false,
++    volatile: !_isOnMainIsolate,
++  );
+   final hideFingerDrawingToggle = PlainStow(
+     'hideFingerDrawingToggle',
+     false,
+--- a/lib/pages/home/settings.dart
++++ b/lib/pages/home/settings.dart
+@@ -366,6 +366,14 @@
+                   icon: FontAwesomeIcons.eraser,
+                   pref: stows.disableEraserAfterUse,
+                 ),
++                SettingsSubtitle(
++                    subtitle: 'تحسين الكتابة / Handwriting Beautification'),
++                SettingsSwitch(
++                  title: 'تفعيل تحسين الكتابة / Enable beautification',
++                  subtitle: 'تحويل الكتابة اليدوية إلى نص منسق',
++                  icon: Icons.auto_fix_high,
++                  pref: stows.beautifyHandwriting,
++                ),
+                 ValueListenableBuilder(
+                   valueListenable: stows.hideFingerDrawingToggle,
+                   builder: (context, _, _) {
