@@ -33,8 +33,8 @@ jobs:
 
       - name: Pin dynamic_yaru to a fixed commit
         run: |
-          sed -i 's|ref: ref!/migrate-to-standalone-material_ui|ref: c0a3a8ff4c07f28454efa4bfde32ea503f95b890|' saber-source/pubspec.yaml
-          grep -n -A3 "dynamic_yaru" saber-source/pubspec.yaml
+          sed -i '/^  dynamic_yaru:/,/ref:/ s|ref: ref!/migrate-to-standalone-material_ui|ref: c0a3a8ff4c07f28454efa4bfde32ea503f95b890|' saber-source/pubspec.yaml
+          grep -n "ref:" saber-source/pubspec.yaml
 
       - name: Flutter pub get
         working-directory: saber-source
